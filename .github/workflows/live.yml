@@ -1,0 +1,22 @@
+name: Publish Server Hopper Live
+on:
+  push:
+    branches: [main]
+    paths: [ServerHopper-Windows.zip]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify portable executable
+        shell: pwsh
+        run: |
+          Expand-Archive ServerHopper-Windows.zip verify
+          if ((Get-FileHash verify/ServerHopper.exe).Hash -ne '21CB279F3FF1439192537426A49392DDC985A6B7DF64C959CB2878873A70E80B') { throw 'Unexpected executable' }
+      - name: Publish archive
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create hopper-live-${{ github.run_number }} ServerHopper-Windows.zip --title "Server Hopper Live" --notes "Прямой переход в Roblox и обновление показателей выбранного сервера." --latest
